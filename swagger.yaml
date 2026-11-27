@@ -1,0 +1,235 @@
+openapi: 3.0.3
+info:
+  title: API Backend Hospitalario - SansanSalud
+  description: >-
+    Especificación OpenAPI para la API simulada en Mockoon del sistema hospitalario
+    central SansanSalud. Esta API emula el servicio backend que debe ser consumido
+    y transformado por el Backend for Frontend (BFF) desarrollado en NestJS.
+  version: 1.0.0
+  contact:
+    name: Profesor Sebastián Araya R.
+    email: profesor@usm.cl
+servers:
+  - url: http://localhost:3001
+    description: Servidor Mockoon Local (API Backend Central)
+tags:
+  - name: Atenciones
+    description: Operaciones de consulta sobre la agenda y atenciones médicas hospitalarias
+paths:
+  /api/atenciones:
+    get:
+      tags:
+        - Atenciones
+      summary: Obtener listado de atenciones médicas
+      description: >-
+        Retorna la colección completa de atenciones y citas médicas agendadas en
+        el sistema hospitalario central, incluyendo datos internos y de gestión administrativa.
+      operationId: getAtenciones
+      responses:
+        '200':
+          description: Listado de atenciones médicas recuperado exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtencionApi'
+              example:
+                - id: AT-101
+                  pacienteRut: 19876543-2
+                  pacienteNombre: Constanza
+                  pacienteApellido: Valenzuela
+                  medicoNombre: Roberto
+                  medicoApellido: Munoz
+                  especialidad: CARDIOLOGIA
+                  fechaHora: '2026-12-01T09:30:00Z'
+                  prevision: FONASA
+                  valorConsulta: 45000
+                  estado: CONFIRMADA
+                  boxAtencion: Box 304 - Piso 3
+                  observacionesInternas: Paciente con antecedentes de hipertensión arterial
+                  sucursal: Clínica Viña del Mar
+                  codigoArancelario: CARD-01-FON
+                - id: AT-102
+                  pacienteRut: 17654321-K
+                  pacienteNombre: Diego
+                  pacienteApellido: Martinez
+                  medicoNombre: Camila
+                  medicoApellido: Fernandez
+                  especialidad: TRAUMATOLOGIA
+                  fechaHora: '2026-12-01T11:00:00Z'
+                  prevision: ISAPRE
+                  valorConsulta: 60000
+                  estado: PENDIENTE
+                  boxAtencion: Box 102 - Piso 1
+                  observacionesInternas: Revisión radiografía de tobillo izquierdo
+                  sucursal: Centro Médico Reñaca
+                  codigoArancelario: TRAUM-04-ISA
+                - id: AT-103
+                  pacienteRut: 20123456-7
+                  pacienteNombre: Valentina
+                  pacienteApellido: Rivas
+                  medicoNombre: Matias
+                  medicoApellido: Sepulveda
+                  especialidad: PEDIATRIA
+                  fechaHora: '2026-12-01T14:15:00Z'
+                  prevision: PARTICULAR
+                  valorConsulta: 50000
+                  estado: REALIZADA
+                  boxAtencion: Box 208 - Piso 2
+                  observacionesInternas: Control de niño sano 4 años
+                  sucursal: Clínica Viña del Mar
+                  codigoArancelario: PED-02-PART
+        '500':
+          description: Error interno del servidor hospitalario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/atenciones/{id}:
+    get:
+      tags:
+        - Atenciones
+      summary: Obtener el detalle de una atención por ID
+      description: >-
+        Retorna la información completa de una atención médica a partir de su
+        código identificador.
+      operationId: getAtencionById
+      parameters:
+        - name: id
+          in: path
+          description: Identificador único de la atención (ej. AT-101)
+          required: true
+          schema:
+            type: string
+          example: AT-101
+      responses:
+        '200':
+          description: Detalle de la atención recuperado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtencionApi'
+              example:
+                id: AT-101
+                pacienteRut: 19876543-2
+                pacienteNombre: Constanza
+                pacienteApellido: Valenzuela
+                medicoNombre: Roberto
+                medicoApellido: Munoz
+                especialidad: CARDIOLOGIA
+                fechaHora: '2026-12-01T09:30:00Z'
+                prevision: FONASA
+                valorConsulta: 45000
+                estado: CONFIRMADA
+                boxAtencion: Box 304 - Piso 3
+                observacionesInternas: Paciente con antecedentes de hipertensión arterial
+                sucursal: Clínica Viña del Mar
+                codigoArancelario: CARD-01-FON
+        '404':
+          description: Atención médica no encontrada con el identificador provisto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                statusCode: 404
+                message: Atención médica no encontrada
+                error: Not Found
+components:
+  schemas:
+    AtencionApi:
+      type: object
+      required:
+        - id
+        - pacienteRut
+        - pacienteNombre
+        - pacienteApellido
+        - medicoNombre
+        - medicoApellido
+        - especialidad
+        - fechaHora
+        - prevision
+        - valorConsulta
+        - estado
+        - boxAtencion
+        - observacionesInternas
+        - sucursal
+        - codigoArancelario
+      properties:
+        id:
+          type: string
+          description: Código identificador único de la atención médica
+          example: AT-101
+        pacienteRut:
+          type: string
+          description: RUT del paciente
+          example: 19876543-2
+        pacienteNombre:
+          type: string
+          description: Nombre de pila del paciente
+          example: Constanza
+        pacienteApellido:
+          type: string
+          description: Apellido del paciente
+          example: Valenzuela
+        medicoNombre:
+          type: string
+          description: Nombre de pila del médico tratante
+          example: Roberto
+        medicoApellido:
+          type: string
+          description: Apellido del médico tratante
+          example: Munoz
+        especialidad:
+          type: string
+          description: Especialidad médica registrada en mayúsculas
+          example: CARDIOLOGIA
+        fechaHora:
+          type: string
+          format: date-time
+          description: Fecha y hora de la cita en formato ISO 8601
+          example: '2026-12-01T09:30:00Z'
+        prevision:
+          type: string
+          description: Previsión de salud (FONASA, ISAPRE, PARTICULAR)
+          example: FONASA
+        valorConsulta:
+          type: number
+          description: Valor arancelario total de la consulta en CLP
+          example: 45000
+        estado:
+          type: string
+          description: Estado administrativo de la cita
+          example: CONFIRMADA
+        boxAtencion:
+          type: string
+          description: Ubicación física y box médico interno
+          example: Box 304 - Piso 3
+        observacionesInternas:
+          type: string
+          description: Notas clínicas confidenciales del hospital
+          example: Paciente con antecedentes de hipertensión arterial
+        sucursal:
+          type: string
+          description: Sucursal hospitalaria
+          example: Clínica Viña del Mar
+        codigoArancelario:
+          type: string
+          description: Código interno de facturación y arancel
+          example: CARD-01-FON
+    ErrorResponse:
+      type: object
+      required:
+        - statusCode
+        - message
+      properties:
+        statusCode:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: Recurso no encontrado
+        error:
+          type: string
+          example: Not Found
